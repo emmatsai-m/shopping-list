@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日常生活採購總表</title>
+<style>
+:root{--bg:#EDF1EA;--card:#FBFCF9;--ink:#22302A;--mute:#5F6F65;--line:#C5D0C2;--sel:#A33222;--sel-bg:#F3D5CD;--btn:#2F6B4C;--btn-ink:#fff;--ok-bg:#DCEADF;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151C18;--card:#1F2924;--ink:#E6EEE8;--mute:#9AAAA0;--line:#33423A;--sel:#EE8A78;--sel-bg:#44211B;--btn:#7BC49C;--btn-ink:#10201A;--ok-bg:#223B2D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151C18;--card:#1F2924;--ink:#E6EEE8;--mute:#9AAAA0;--line:#33423A;--sel:#EE8A78;--sel-bg:#44211B;--btn:#7BC49C;--btn-ink:#10201A;--ok-bg:#223B2D;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#app{max-width:760px;margin:0 auto;padding:14px 14px calc(88px + env(safe-area-inset-bottom,0px))}
+h1{font-size:20px;margin:2px 0 10px}
+button{font:inherit;color:inherit;cursor:pointer}
+input{width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;min-height:38px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;gap:8px}
+select{font:inherit;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;max-width:46%}
+.bar input{flex:1;min-width:0}
+.tools{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.ghost{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:38px;font-size:14px}
+.ghost.on{background:var(--ok-bg);border-color:var(--btn)}
+.cell{position:relative}
+.cell .x{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:none;background:var(--sel);color:#fff;font-size:14px;line-height:1;padding:0}
+h2{font-size:14px;color:var(--mute);margin:16px 0 8px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:50px;padding:6px 8px;text-align:center;font-weight:500;word-break:break-all;-webkit-tap-highlight-color:transparent}
+.tile:active{transform:scale(.96)}
+.tile.on{background:var(--sel-bg);border-color:var(--sel);color:var(--sel);font-weight:700}
+.tile.on::before{content:"✓ "}
+.empty{text-align:center;color:var(--mute);padding:36px 0}
+.add{display:flex;gap:8px;margin:10px 0 4px}
+.main{flex:none;background:var(--btn);color:var(--btn-ink);border:none;border-radius:12px;padding:0 18px;min-height:46px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;margin-bottom:8px}
+.row .t{flex:1;min-width:0}.row b{display:block;word-break:break-all}.row small{color:var(--mute)}
+.del{flex:none;width:44px;height:44px;border:none;background:none;border-radius:10px;font-size:18px;color:var(--mute)}
+.foot{display:flex;gap:10px;align-items:center;margin-top:14px}
+.msg{color:var(--mute);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;justify-content:center}
+nav button{flex:1;max-width:340px;border:none;background:none;border-radius:12px;padding:10px;min-height:48px;font-weight:600;color:var(--mute)}
+nav button.on{background:var(--ok-bg);color:var(--btn)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--sel);color:#fff;font-size:13px;margin-left:4px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F6B4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="採購總表">
+</head>
+<body>
+<div id="app">
+  <h1>日常生活採購總表</h1>
+  <div id="vc">
+    <input type="search" id="q" placeholder="搜尋品項" aria-label="搜尋品項">
+    <div class="chips" id="chips"></div>
+    <div id="ren"></div>
+    <div class="add"><input id="addn1" maxlength="20" aria-label="新增品項"><button class="main" data-a="add" data-m="0">新增</button></div>
+    <div class="msg" id="m1"></div>
+    <div class="tools" id="tools"></div>
+    <div id="list"></div>
+  </div>
+  <div id="vb" hidden>
+    <div class="add"><input id="addn2" maxlength="20" aria-label="新增要買的品項"><button class="main" data-a="add" data-m="1">新增</button></div>
+    <div class="msg" id="m2"></div>
+    <div id="buy"></div>
+  </div>
+</div>
+<nav>
+  <button data-a="tab" data-v="check" id="n1">選品項</button>
+  <button data-a="tab" data-v="buy" id="n2">要買清單</button>
+</nav>
+<script>
+const D=[
+['浴室清潔','沐浴乳、洗髮精、潤髮乳、護髮膜、洗面乳、卸妝水、卸妝油、牙膏、牙刷、漱口水、牙線、牙線棒、洗手乳、香皂、浴室清潔劑、馬桶清潔劑、馬桶刷、浴室除霉劑、排水孔濾網、浴室防滑墊、浴巾、毛巾、沐浴球、浴室芳香劑、洗臉巾、刮鬍刀、刮鬍泡'],
+['臉部與身體保養','化妝水、精華液、乳液、乳霜、眼霜、面膜、防曬乳、身體乳、護手霜、護唇膏、去角質產品、頭皮護理、護髮油、止汗劑、體香劑、足部保養霜、痘痘貼、凡士林、精油'],
+['洗衣與衣物','洗衣精、洗衣粉、柔軟精、衣物漂白劑、洗衣球、洗衣袋、衣物除臭噴霧、領口洗淨劑、洗衣皂、烘衣紙、衣架、曬衣夾、除濕劑、防蟲劑、毛球機、黏毛滾筒、襪子、內衣褲、鞋墊、鞋用除臭劑、縫衣針線包、備用鈕扣'],
+['廚房與飲食','洗碗精、菜瓜布、海綿、洗碗手套、保鮮膜、鋁箔紙、烘焙紙、夾鏈袋、冷凍袋、保鮮盒、廚房紙巾、抹布、食用油、鹽、糖、醬油、醋、胡椒粉、米、麵條、泡麵、燕麥、罐頭、雞蛋、牛奶、堅果、咖啡、茶包、濾水器濾芯、瓦斯、免洗餐具、吸管'],
+['居家清潔','衛生紙、面紙、垃圾袋、地板清潔劑、玻璃清潔劑、多功能清潔劑、拖把替換布、靜電除塵紙、吸塵器濾網、吸塵器集塵袋、除蟎噴霧、殺蟲劑、蟑螂藥、防蚊液、電蚊香、室內芳香劑、除霉噴劑、乾燥劑、酒精、清潔手套、小蘇打粉、檸檬酸、排水管疏通劑、除濕袋、空氣清淨機濾網、冷氣濾網'],
+['美妝與個人用品','粉底液、氣墊粉餅、遮瑕膏、定妝噴霧、眉筆、眼線筆、睫毛膏、腮紅、口紅、卸妝棉、棉花棒、美妝蛋、刷具清潔劑、指甲剪、指甲油、衛生棉、護墊、棉條、髮圈、髮夾、梳子、隱形眼鏡、隱形眼鏡護理液、眼藥水、耳塞、香水'],
+['外出與旅行','口罩、濕紙巾、乾洗手、折疊傘、雨衣、行動電源、充電線、旅行分裝瓶、旅行收納袋、環保杯、隨身面紙、OK繃、暈車藥、防曬袖套、帽子、暖暖包、環保餐具、小垃圾袋、行李束帶、萬用轉接頭、旅行盥洗包、頸枕、眼罩'],
+['其他生活耗材','3號電池、4號電池、鈕扣電池、燈泡、延長線、膠帶、雙面膠、膠水、原子筆、筆記本、便利貼、釘書針、橡皮筋、束線帶、捲尺、螺絲起子、強力膠、標籤貼紙、購物袋、紙膠帶、影印紙、信封、印泥'],
+['醫療保健與藥品','感冒藥、止痛藥、腸胃藥、過敏藥、體溫計、維他命、保健食品、優碘、生理食鹽水、冰敷袋、紗布、透氣膠帶、酒精棉片、痠痛貼布、喉糖、薄荷棒']
+];
+const KEY='shopping-v3',CU='其他生活耗材';
+let st=load(),cc='',q='',view='check',msg='',am='',edit=false;
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S){o.C=(o.C||[]).map(x=>typeof x=='string'?[CU,x]:x);o.H=o.H||{};o.N=o.N||{};return o}}catch(e){}return{S:{},C:[],H:{},N:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const BASE=D.flatMap(([c,s])=>s.split('、').map(n=>({id:c+'|'+n,c,n,u:0})));
+const all=()=>BASE.filter(i=>!st.H[i.id]).concat(st.C.map(([c,n])=>({id:c+'|'+n,c,n,u:1})));
+const tc=()=>cc||CU;
+const dn=c=>st.N[c]||c;
+function render(){
+  const A=all(),sel=A.filter(i=>st.S[i.id]);
+  $('n1').className=view=='check'?'on':'';
+  $('n2').className=view=='buy'?'on':'';
+  $('n2').innerHTML='要買清單'+(sel.length?'<span class="badge">'+sel.length+'</span>':'');
+  $('vc').hidden=view!='check';$('vb').hidden=view!='buy';
+  if(view=='check'){
+    $('chips').innerHTML=['全部'].concat(D.map(d=>d[0])).map(c=>{const v=c=='全部'?'':c;return '<button class="chip'+(v==cc?' on':'')+'" data-a="cat" data-c="'+esc(v)+'" aria-pressed="'+(v==cc)+'">'+esc(v?dn(v):c)+'</button>'}).join('');
+    $('addn1').placeholder='新增品項到「'+dn(tc())+'」';
+    $('ren').innerHTML=edit?(cc?'<div class="add"><input id="ren-i" maxlength="12" value="'+esc(dn(cc))+'" aria-label="分類名稱"><button class="main" data-a="ren">改分類名</button></div><div class="msg">留空再按一次可還原原名稱</div>':'<div class="msg">點選上方一個分類，即可修改它的名稱</div>'):'';
+    $('m1').textContent=am;
+    $('tools').innerHTML=(edit?'<button class="ghost" data-a="restore">還原內建品項</button>':'')+'<button class="ghost'+(edit?' on':'')+'" data-a="edit">'+(edit?'完成編輯':'編輯品項')+'</button>';
+    let h='';
+    D.map(d=>d[0]).forEach(c=>{
+      if(cc&&cc!=c)return;
+      const V=A.filter(i=>i.c==c&&(!q||i.n.includes(q)));
+      if(!V.length)return;
+      h+='<h2>'+esc(dn(c))+'</h2><div class="grid">'+V.map(i=>'<div class="cell"><button class="tile'+(st.S[i.id]?' on':'')+'" style="width:100%" data-a="pick" data-id="'+esc(i.id)+'" aria-pressed="'+!!st.S[i.id]+'">'+esc(i.n)+'</button>'+(edit?'<button class="x" data-a="rm" data-id="'+esc(i.id)+'" aria-label="刪除'+esc(i.n)+'">✕</button>':'')+'</div>').join('')+'</div>';
+    });
+    $('list').innerHTML=h||'<div class="empty">沒有符合的品項<br>可用上方欄位直接新增</div>';
+  }else{
+    $('addn2').placeholder='新增要買的品項（歸在「'+dn(tc())+'」）';
+    $('m2').textContent=am;
+    let h='';
+    if(!sel.length)h='<div class="empty">還沒有要買的品項<br>到「選品項」點選，或在上方直接新增</div>';
+    else{
+      h=sel.map(i=>'<div class="row"><div class="t"><b>'+esc(i.n)+'</b><small>'+esc(dn(i.c))+'</small></div><button class="del" data-a="del" data-id="'+esc(i.id)+'" aria-label="從要買清單移除'+esc(i.n)+'">✕</button></div>').join('');
+      h+='<div class="foot"><button class="main" data-a="copy">複製清單</button><span class="msg">'+esc(msg)+'</span></div>';
+    }
+    $('buy').innerHTML=h;
+  }
+}
+function text(){
+  let t='【待購買】';
+  D.map(d=>d[0]).forEach(c=>{const L=all().filter(i=>i.c==c&&st.S[i.id]);if(L.length)t+='\n'+dn(c)+'\n'+L.map(i=>'□ '+i.n).join('\n')});
+  return t}
+async function copy(){
+  const t=text();
+  try{await navigator.clipboard.writeText(t);msg='已複製'}
+  catch(e){try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();msg='已複製'}catch(e2){msg='複製失敗，請手動選取'}}
+  render();setTimeout(()=>{msg='';render()},2000)}
+function addItem(m){
+  const inp=$(m?'addn2':'addn1'),n=inp.value.trim();if(!n)return;
+  const c=tc(),id=c+'|'+n;
+  const hit=all().find(i=>i.c==c&&i.n==n);
+  if(hit){am=m?'':'「'+n+'」已在清單中';if(m)st.S[hit.id]=1}
+  else if(st.H[id]){delete st.H[id];am='';if(m)st.S[id]=1}
+  else{st.C.push([c,n]);am='';if(m)st.S[id]=1}
+  inp.value='';save();render()}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id,y=window.scrollY;
+  if(a=='tab'){view=el.dataset.v;am=''}
+  else if(a=='pick'){if(st.S[id])delete st.S[id];else st.S[id]=1;save()}
+  else if(a=='cat'){cc=el.dataset.c;am=''}
+  else if(a=='edit'){edit=!edit;am=''}
+  else if(a=='ren'){const v=$('ren-i').value.trim();
+    if(!v){delete st.N[cc];am=''}
+    else if(D.some(d=>d[0]!=cc&&dn(d[0])==v)){am='已有同名分類';render();return}
+    else{st.N[cc]=v;am=''}
+    save()}
+  else if(a=='rm'){const k=st.C.findIndex(([c,n])=>c+'|'+n==id);if(k>=0)st.C.splice(k,1);else st.H[id]=1;delete st.S[id];save()}
+  else if(a=='restore'){st.H={};save()}
+  else if(a=='del'){delete st.S[id];save()}
+  else if(a=='add'){addItem(+el.dataset.m);return}
+  else if(a=='copy'){copy();return}
+  render();window.scrollTo(0,a=='tab'?0:y);
+});
+$('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='ren-i')document.querySelector('[data-a=ren]').click()});
+$('addn1').addEventListener('keydown',e=>{if(e.key=='Enter')addItem(0)});
+$('addn2').addEventListener('keydown',e=>{if(e.key=='Enter')addItem(1)});
+render();
+</script>
+</body>
+</html>
